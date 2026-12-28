@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minute bot, live test</title>
+<meta name="description" content="A momentum strategy that checks for a dip every minute, tested with fake money.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#f1f0f6);--soft:light-dark(#5c5a63,#a9a8b8);--line:light-dark(#dcdbe2,#2c2d3e);--blue:light-dark(#1d2bd8,#94a0ff);--grey:light-dark(#77757f,#a3a2b0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:clamp(28px,6vw,72px) max(5vw,16px)}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5.5vw,52px);max-width:17em}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:14px}
+section{margin-top:clamp(40px,6vw,64px)}
+p,ul{max-width:68ch;margin:0 0 14px}
+a{color:var(--blue);text-underline-offset:3px}
+.lead{font-size:clamp(18px,2.2vw,21px);margin:18px 0 6px}
+.soft{color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 0 10px 12px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{font-size:14px;color:var(--soft)}
+#money td{font-size:clamp(17px,3.2vw,28px);padding:14px 0 14px 12px}
+#money td:first-child{padding-left:0}
+#money td:nth-child(2){color:var(--blue);font-weight:600}
+svg{display:block;width:100%;height:clamp(220px,36vw,340px)}
+svg text{font:13px system-ui,sans-serif;fill:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<h1>Buying last year’s best stocks on a dip, checked every minute</h1>
+<p class="lead" id="status">Loading the latest results…</p>
+<p class="soft" id="checked">The money is fake. The stock prices are real.</p>
+<div id="live" hidden>
+<table>
+<thead><tr><th>If you started with</th><th>Minute bot</th><th>S&amp;P 500 fund (SPY)</th></tr></thead>
+<tbody id="money"></tbody>
+</table>
+<section><h2 id="todaytitle">Today, minute by minute</h2><svg id="today" role="img" aria-label="Line chart of the bot and SPY today"></svg></section>
+<section id="allbox" hidden><h2>Since the start</h2><svg id="all" role="img" aria-label="Line chart of the bot and SPY at the end of each day"></svg></section>
+<section><h2>Waiting for a dip</h2><p id="nowait"></p><div class="scroll"><table id="waiting"></table></div></section>
+<section><h2>Latest trades</h2><p id="notrades"></p><div class="scroll"><table id="trades"></table></div></section>
+<section><h2 id="count"></h2><p>Each one gets an equal share of the money when the list changes.</p><p id="owned"></p><p id="selling"></p></section>
+</div>
+<section>
+<h2>How it works</h2>
+<ul>
+<li>Every evening, the <a href="https://dominiquedes.github.io/momentum-backtest/">daily bot</a> ranks S&amp;P 500 stocks by how much they rose over the past year, leaving out the latest month.</li>
+<li>When a new stock joins the list, this bot waits for a dip. The price has to rise 1% above yesterday’s low, come back to it, and hold.</li>
+<li>It checks for that every minute while the market is open. After 10 trading days without a dip, it buys anyway.</li>
+<li>It sells a stock at the close on the day after it leaves the list. Every trade costs 0.10%.</li>
+</ul>
+</section>
+<section>
+<h2>What to keep in mind</h2>
+<ul>
+<li>A few months is too short to show whether a strategy works.</li>
+<li>Prices come from Yahoo. They can be late or missing, and then the bot skips that minute.</li>
+<li>All four amounts come from one simulated $100,000 account, so they grow at the same rate. Small amounts would need a broker that sells parts of a share.</li>
+<li>Dividends aren’t counted, for the bot or for SPY.</li>
+</ul>
+<p><a href="https://github.com/dominiquedes/momentum-backtest">Read the code and the backtest</a>.</p>
+<p class="soft">This is a student project, not investment advice.</p>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const percent = x => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(2) + "%";
+const dollars = (x, digits = 2) => x.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: digits, maximumFractionDigits: digits });
+const time = (t, o = { hour: "numeric", minute: "2-digit" }) => new Date(t * 1000).toLocaleString("en-US", { timeZone: "America/New_York", ...o });
+const DAY = { month: "short", day: "numeric" };
+
+function rows(table, head, body) {
+  table.replaceChildren();
+  if (!body.length) return;
+  if (head) { const r = table.createTHead().insertRow(); for (const h of head) { const c = document.createElement("th"); c.textContent = h; r.append(c); } }
+  const b = table.tagName === "TBODY" ? table : table.createTBody();
+  for (const line of body) { const r = b.insertRow(); for (const x of line) r.insertCell().textContent = x; }
+}
+
+function draw(svg, points, label) {                       // points: [x, bot, spy], as changes since the start
+  const W = svg.clientWidth, H = svg.clientHeight, left = 62, right = 12, top = 24, bottom = 28;
+  svg.replaceChildren(); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const all = points.flatMap(p => [p[1], p[2]]); let low = Math.min(...all), high = Math.max(...all);
+  const pad = Math.max((high - low) * 0.1, 0.0004); low -= pad; high += pad;
+  const first = points[0][0], last = points.at(-1)[0];
+  const x = v => left + (last === first ? 0.5 : (v - first) / (last - first)) * (W - left - right), y = v => top + (high - v) / (high - low) * (H - top - bottom);
+  const add = (name, o, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", name); for (const k in o) e.setAttribute(k, o[k]); if (text) e.textContent = text; svg.append(e); };
+  for (let i = 0; i < 4; i++) { const v = low + (high - low) * (i + 0.5) / 4;
+    add("line", { x1: left, x2: W - right, y1: y(v), y2: y(v), stroke: "var(--line)" }); add("text", { x: 0, y: y(v) + 4 }, percent(v)); }
+  add("text", { x: left, y: H - 6 }, label(first)); if (last !== first) add("text", { x: W - right, y: H - 6, "text-anchor": "end" }, label(last));
+  [[2, "var(--grey)", "SPY"], [1, "var(--blue)", "Minute bot"]].forEach(([k, colour, name]) => {
+    if (points.length > 1) add("polyline", { points: points.map(p => `${x(p[0])},${y(p[k])}`).join(" "), fill: "none", stroke: colour, "stroke-width": 2 });
+    else add("circle", { cx: x(first), cy: y(points[0][k]), r: 4, fill: colour });
+    add("rect", { x: k === 1 ? left : left + 110, y: 4, width: 12, height: 3, fill: colour }); add("text", { x: (k === 1 ? left : left + 110) + 18, y: 10 }, name);
+  });
+}
+
+async function refresh() {
+  let d;
+  try { const reply = await fetch("/data"); if (!reply.ok) throw 0; d = await reply.json(); }
+  catch { $("status").textContent = "The results didn’t load. Trying again in 30 seconds."; return; }
+  if (!d.opened) { $("status").textContent = "The account opens the next time the market is open."; return; }
+  $("live").hidden = false;
+  const bot = d.value / d.start - 1, lastSpy = d.minutes.at(-1)?.spy ?? d.days.at(-1).spy, spy = lastSpy / d.spyStart - 1, gap = (bot - spy) * 100;
+  $("status").textContent = `Since ${time(d.opened, DAY)}, the bot is ${percent(bot)}. That’s ${Math.abs(gap).toFixed(2)} points ${gap >= 0 ? "ahead of" : "behind"} the S&P 500 fund.`;
+  const late = Date.now() / 1000 - d.checked;
+  $("checked").textContent = `Last check: ${time(d.checked, { ...DAY, hour: "numeric", minute: "2-digit" })} New York time. ` +
+    (d.done ? "It’s finished for the day." : late > 300 ? "No newer check has been saved, so the market may be closed or prices may be missing." : "It checks every minute.") +
+    (d.stale ? ` The newest stock list is late, so it’s using the one from ${d.listDate}.` : "") + " The money is fake. The stock prices are real.";
+  rows($("money"), null, [10, 100, 1000, 100000].map(m => [dollars(m, 0), dollars(m * (1 + bot)), dollars(m * (1 + spy))]));
+  $("todaytitle").textContent = `${time(d.checked, { weekday: "long", ...DAY })}, minute by minute`;
+  const change = p => [p.value / d.start - 1, p.spy / d.spyStart - 1];
+  if (d.minutes.length) draw($("today"), d.minutes.map(p => [p.time, ...change(p)]), t => time(t));
+  if (d.days.length > 1) { $("allbox").hidden = false; draw($("all"), d.days.map((p, i) => [i, ...change(p)]), i => d.days[i].day); }
+  $("nowait").textContent = d.waiting.length ? "It buys these on the first dip to yesterday’s low, or at the close on day 10." : "It isn’t waiting for any stock right now. New ones show up when the list changes.";
+  rows($("waiting"), ["Stock", "Price now", "Yesterday’s low", "Days waited"], d.waiting.map(w => [w.symbol, w.price ? dollars(w.price) : "–", w.low ? dollars(w.low) : "–", w.days]));
+  $("notrades").textContent = d.trades.length ? "" : "No trades since the account opened.";
+  rows($("trades"), ["When", "Trade", "Price", "Why"], d.trades.map(t => [time(t.time, { ...DAY, hour: "numeric", minute: "2-digit" }), `${t.action} ${t.symbol}`, dollars(t.price), t.why]));
+  $("count").textContent = `It owns ${d.owned.length} stocks`;
+  $("owned").textContent = d.owned.join(", ");
+  $("selling").textContent = d.selling.length ? `Selling at the next close: ${d.selling.join(", ")}.` : "";
+}
+refresh(); setInterval(refresh, 30000);
+</script>
+</body>
+</html>
