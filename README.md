@@ -26,7 +26,7 @@ The benchmark runs next to it and buys every eligible stock in equal amounts. A 
 
 ### How I used AI
 
-I built the backtest step by step with Claude, an AI assistant, as a coach. Claude explained the ideas and gave me much of the code. I ran it, checked the numbers, fixed mistakes, and decided how to handle days without trades, which stocks could be bought and how often to trade.
+I built the backtest step by step with Claude, an AI assistant, as a coach. Claude aided me in the development of the code for the more complex and advanced concepts. I ran it, checked the numbers, fixed mistakes, and decided how to handle days without trades, which stocks could be bought and how often to trade.
 
 Claude also set up the live test: `paper_trade.py`, the GitHub Actions schedule and the live results page. They run the strategy from my backtest in `momentum.ipynb`.
 
