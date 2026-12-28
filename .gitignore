@@ -1,0 +1,22 @@
+# Data
+data/stocks.csv
+data/*.db
+data/*.sqlite
+data/*.wal
+
+# Python environment
+.venv/
+venv/
+
+# Python junk
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Notebook leftovers
+.ipynb_checkpoints/
+
+# Secrets and editor files
+.env
+.DS_Store
+.vscode/
