@@ -30,6 +30,8 @@ I built the backtest step by step with Claude, an AI assistant, as a coach. Clau
 
 Claude also set up the live test: `paper_trade.py`, the GitHub Actions schedule and the live results page. They run the strategy from my backtest in `momentum.ipynb`.
 
+The [retest experiment](#the-retest-experiment) and the minute bot were my idea. I built the code with Claude, I made the decisions, and I double-check the code.
+
 ## Backtest results
 
 These are the final test years, January 2016 to December 18, 2026, with a trading cost of 0.10%. I chose the "slow" version as my main result before running this test.
@@ -63,6 +65,27 @@ My data only has the companies in the index today. Buying all 503 of them from t
 
 From 2001 to 2015, consumer discretionary and technology stocks held 29% of the money in the slow version and produced 44% of its return, before costs.
 
+## The retest experiment
+
+A retest is when a price comes back to an earlier high or low and holds there. I wanted to know if waiting for one gives a better time to buy.
+
+**Buying retests by themselves didn't work.** I tested hundreds of versions on hourly prices from February 2024 to January 7, 2026, then ran the final test once on January 8 to December 24, 2026.
+
+| Final test, 0.10% cost | Return | Worst drop |
+|---|---|---|
+| Buy a retest of yesterday's high or low, sell the same day | -42% to -50% | -42% to -50% |
+| Buy momentum stocks at a retest of the low, hold for 10 days | +3.7% | -12.6% |
+| Slow momentum version, buy right away | +18.0% | -23.9% |
+| Slow momentum version, wait up to 10 days for a retest | +19.3% | -24.2% |
+| Hold every stock, no costs | +13.1% | -7.9% |
+
+- **The 10-day version looked good at first.** It was the best of 288 versions on the 2024 and 2025 prices. In the final test it made 1.12% per trade before costs, and random momentum stocks bought at the same hours made 1.11%. It also failed on daily prices from 2001 to 2015.
+- **Waiting for a retest added about 1 point** to the slow momentum version. That is small enough to be luck.
+
+### The minute bot
+
+[`minute_bot.py`](minute_bot.py) runs the slow version with fake money and checks for a retest every minute. It never sends real orders. From November 30 to December 24, 2026, it made 3.0%. Checking every hour made 2.7%, and buying right away made 3.5%. Four weeks is too short to show which is better.
+
 ## How the strategy works
 
 1. A stock is eligible if it has joined the S&P 500 and traded on each of the last 30 trading days.
@@ -84,6 +107,13 @@ I picked the settings using data up to the end of 2015, then ran the 2016 to 202
 | [`trading rules.md`](trading%20rules.md) | The trading rules and why I chose the slow version |
 | [`decision_notes.md`](decision_notes.md) | My rule for days when a stock doesn't trade |
 | [`paper_trade.py`](paper_trade.py) | Runs the slow version forward each day with fake money |
+| [`retest.ipynb`](retest.ipynb) | Downloads hourly prices, finds the retests and tests selling the same day |
+| [`retest_hold.ipynb`](retest_hold.ipynb) | Holds for 1 to 20 days, and uses retests to time the momentum picks |
+| [`retest_2001.ipynb`](retest_2001.ipynb) | Tests the best version on daily prices from 2001 to 2015 |
+| [`retest_currency.ipynb`](retest_currency.ipynb) | Tests the retest on Bitcoin, Ethereum and the euro in 2026 |
+| [`retest_final.ipynb`](retest_final.ipynb) | The final retest test on 2026 prices |
+| [`minute_bot.py`](minute_bot.py) | Checks for a retest every minute with fake money |
+| `retest_*.csv`, `minute_replay_results.csv` | Every result from the retest notebooks and the minute bot |
 | [`docs/index.html`](docs/index.html) | The live results page |
 | [`paper_start.json`](paper_start.json) | The stocks the slow version held in the backtest's last three days, so paper trading starts from there |
 | `data/` | The company list and the cleaned prices and volumes |
@@ -102,6 +132,15 @@ jupyter notebook
 Open `momentum.ipynb` and run all the cells. It uses the cleaned data in `data/`, so it works right away. `explore.ipynb` also needs the raw price file, `data/stocks.csv`, which is too large for this repo.
 
 To run the test, run both cells in `test_momentum.ipynb`, then run `test_momentum_ignores_future_prices()` in a new cell. No error means it passed.
+
+To run the minute bot, install yfinance and keep your computer on while the market is open. Press Ctrl+C to stop it.
+
+```bash
+pip install yfinance
+python minute_bot.py --money 100
+```
+
+The hourly prices for the retest notebooks aren't in this repo. `retest.ipynb` downloads them, but Yahoo only keeps about 3 years, so a new download covers different dates and gives slightly different results.
 
 ## Limits
 

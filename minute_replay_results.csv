@@ -1,0 +1,5 @@
+version,start,end,change,new stocks bought,bought on a dip,price against buying right away,still waiting
+buy right away,100000.0,103460.8,0.034608,35,0,0.0,0
+check every hour,100000.0,102689.04,0.02689,22,22,-0.01248,10
+check every 5 minutes,100000.0,102946.95,0.029469,25,25,-0.004343,7
+check every minute,100000.0,103016.24,0.030162,26,26,-0.003298,7

@@ -1,0 +1,133 @@
+version,cost,shares,start,end,change,trades
+high,0.0,parts of shares,10,10.0,-0.0003,44
+high,0.0,whole shares,10,10.0,0.0,0
+high,0.0,parts of shares,100,91.38,-0.0862,4795
+high,0.0,whole shares,100,99.63,-0.0037,2
+high,0.0,parts of shares,1000,913.82,-0.0862,4795
+high,0.0,whole shares,1000,963.92,-0.0361,1814
+high,0.0,parts of shares,100000,91382.04,-0.0862,4795
+high,0.0,whole shares,100000,91655.04,-0.0834,4795
+high,0.001,parts of shares,10,9.95,-0.0046,34
+high,0.001,whole shares,10,10.0,0.0,0
+high,0.001,parts of shares,100,34.97,-0.6503,4795
+high,0.001,whole shares,100,99.6,-0.004,2
+high,0.001,parts of shares,1000,349.74,-0.6503,4795
+high,0.001,whole shares,1000,772.35,-0.2276,1565
+high,0.001,parts of shares,100000,34973.77,-0.6503,4795
+high,0.001,whole shares,100000,36027.39,-0.6397,4785
+high,0.0025,parts of shares,10,9.96,-0.0039,20
+high,0.0025,whole shares,10,10.0,0.0,0
+high,0.0025,parts of shares,100,9.96,-0.9004,4463
+high,0.0025,whole shares,100,99.54,-0.0046,2
+high,0.0025,parts of shares,1000,82.49,-0.9175,4795
+high,0.0025,whole shares,1000,603.44,-0.3966,1275
+high,0.0025,parts of shares,100000,8248.57,-0.9175,4795
+high,0.0025,whole shares,100000,9276.48,-0.9072,4776
+high,0.005,parts of shares,10,9.97,-0.0034,10
+high,0.005,whole shares,10,10.0,0.0,0
+high,0.005,parts of shares,100,9.9,-0.901,2282
+high,0.005,whole shares,100,99.44,-0.0056,2
+high,0.005,parts of shares,1000,9.88,-0.9901,4509
+high,0.005,whole shares,1000,457.0,-0.543,1024
+high,0.005,parts of shares,100000,734.92,-0.9927,4795
+high,0.005,whole shares,100000,1697.7,-0.983,4412
+low,0.0,parts of shares,10,9.99,-0.0014,332
+low,0.0,whole shares,10,10.0,0.0,0
+low,0.0,parts of shares,100,118.17,0.1817,4942
+low,0.0,whole shares,100,100.12,0.0012,2
+low,0.0,parts of shares,1000,1181.7,0.1817,4942
+low,0.0,whole shares,1000,1075.74,0.0757,2000
+low,0.0,parts of shares,100000,118170.34,0.1817,4942
+low,0.0,whole shares,100000,117995.9,0.18,4942
+low,0.001,parts of shares,10,9.98,-0.0021,41
+low,0.001,whole shares,10,10.0,0.0,0
+low,0.001,parts of shares,100,43.92,-0.5608,4942
+low,0.001,whole shares,100,100.08,0.0008,2
+low,0.001,parts of shares,1000,439.23,-0.5608,4942
+low,0.001,whole shares,1000,813.83,-0.1862,1708
+low,0.001,parts of shares,100000,43923.4,-0.5608,4942
+low,0.001,whole shares,100000,44563.28,-0.5544,4937
+low,0.0025,parts of shares,10,9.97,-0.0028,20
+low,0.0025,whole shares,10,10.0,0.0,0
+low,0.0025,parts of shares,100,9.97,-0.9003,4898
+low,0.0025,whole shares,100,100.03,0.0003,2
+low,0.0025,parts of shares,1000,99.12,-0.9009,4942
+low,0.0025,whole shares,1000,600.77,-0.3992,1354
+low,0.0025,parts of shares,100000,9912.25,-0.9009,4942
+low,0.0025,whole shares,100000,10918.48,-0.8908,4932
+low,0.005,parts of shares,10,9.95,-0.0049,10
+low,0.005,whole shares,10,10.0,0.0,0
+low,0.005,parts of shares,100,9.88,-0.9012,2281
+low,0.005,whole shares,100,99.93,-0.0007,2
+low,0.005,parts of shares,1000,9.86,-0.9901,4748
+low,0.005,whole shares,1000,445.32,-0.5547,1080
+low,0.005,parts of shares,100000,819.94,-0.9918,4942
+low,0.005,whole shares,100000,1779.6,-0.9822,4570
+both,0.0,parts of shares,10,10.0,-0.0001,56
+both,0.0,whole shares,10,10.0,0.0,0
+both,0.0,parts of shares,100,109.73,0.0973,4958
+both,0.0,whole shares,100,99.68,-0.0032,3
+both,0.0,parts of shares,1000,1097.34,0.0973,4958
+both,0.0,whole shares,1000,1057.44,0.0574,2016
+both,0.0,parts of shares,100000,109734.0,0.0973,4958
+both,0.0,whole shares,100000,109791.45,0.0979,4958
+both,0.001,parts of shares,10,9.98,-0.0024,34
+both,0.001,whole shares,10,10.0,0.0,0
+both,0.001,parts of shares,100,40.66,-0.5934,4958
+both,0.001,whole shares,100,99.63,-0.0037,3
+both,0.001,parts of shares,1000,406.6,-0.5934,4958
+both,0.001,whole shares,1000,796.15,-0.2039,1712
+both,0.001,parts of shares,100000,40659.57,-0.5934,4958
+both,0.001,whole shares,100000,41454.36,-0.5855,4954
+both,0.0025,parts of shares,10,9.98,-0.0023,20
+both,0.0025,whole shares,10,10.0,0.0,0
+both,0.0025,parts of shares,100,9.92,-0.9008,4776
+both,0.0025,whole shares,100,99.54,-0.0046,3
+both,0.0025,parts of shares,1000,91.32,-0.9087,4958
+both,0.0025,whole shares,1000,605.74,-0.3943,1341
+both,0.0025,parts of shares,100000,9132.29,-0.9087,4958
+both,0.0025,whole shares,100000,10113.11,-0.8989,4944
+both,0.005,parts of shares,10,9.96,-0.0045,10
+both,0.005,whole shares,10,10.0,0.0,0
+both,0.005,parts of shares,100,9.95,-0.9005,2239
+both,0.005,whole shares,100,99.4,-0.006,3
+both,0.005,parts of shares,1000,9.96,-0.99,4667
+both,0.005,whole shares,1000,448.12,-0.5519,1059
+both,0.005,parts of shares,100000,749.43,-0.9925,4958
+both,0.005,whole shares,100000,1708.24,-0.9829,4563
+best low mix,0.0,parts of shares,10,9.99,-0.0012,1
+best low mix,0.0,whole shares,10,10.0,0.0,0
+best low mix,0.0,parts of shares,100,111.95,0.1195,1644
+best low mix,0.0,whole shares,100,100.24,0.0024,2
+best low mix,0.0,parts of shares,1000,1119.45,0.1195,1644
+best low mix,0.0,whole shares,1000,1090.08,0.0901,677
+best low mix,0.0,parts of shares,100000,111945.05,0.1195,1644
+best low mix,0.0,whole shares,100000,111883.17,0.1188,1644
+best low mix,0.001,parts of shares,10,9.99,-0.0014,1
+best low mix,0.001,whole shares,10,10.0,0.0,0
+best low mix,0.001,parts of shares,100,80.56,-0.1944,1644
+best low mix,0.001,whole shares,100,100.21,0.0021,2
+best low mix,0.001,parts of shares,1000,805.65,-0.1944,1644
+best low mix,0.001,whole shares,1000,980.79,-0.0192,651
+best low mix,0.001,parts of shares,100000,80564.97,-0.1944,1644
+best low mix,0.001,whole shares,100000,80805.38,-0.1919,1644
+best low mix,0.0025,parts of shares,10,9.98,-0.0017,1
+best low mix,0.0025,whole shares,10,10.0,0.0,0
+best low mix,0.0025,parts of shares,100,49.15,-0.5085,1644
+best low mix,0.0025,whole shares,100,100.16,0.0016,2
+best low mix,0.0025,parts of shares,1000,491.49,-0.5085,1644
+best low mix,0.0025,whole shares,1000,854.73,-0.1453,599
+best low mix,0.0025,parts of shares,100000,49148.77,-0.5085,1644
+best low mix,0.0025,whole shares,100000,49711.43,-0.5029,1642
+best low mix,0.005,parts of shares,10,9.98,-0.0022,1
+best low mix,0.005,whole shares,10,10.0,0.0,0
+best low mix,0.005,parts of shares,100,21.52,-0.7848,1644
+best low mix,0.005,whole shares,100,100.09,0.0009,2
+best low mix,0.005,parts of shares,1000,215.21,-0.7848,1644
+best low mix,0.005,whole shares,1000,705.73,-0.2943,539
+best low mix,0.005,parts of shares,100000,21521.04,-0.7848,1644
+best low mix,0.005,whole shares,100000,22333.4,-0.7767,1642
+benchmark,0.0,parts of shares,10,12.43,0.243,0
+benchmark,0.0,parts of shares,100,124.3,0.243,0
+benchmark,0.0,parts of shares,1000,1242.98,0.243,0
+benchmark,0.0,parts of shares,100000,124297.89,0.243,0
