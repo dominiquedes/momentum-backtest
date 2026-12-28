@@ -86,6 +86,8 @@ A retest is when a price comes back to an earlier high or low and holds there. I
 
 [`minute_bot.py`](minute_bot.py) runs the slow version with fake money and checks for a retest every minute. It never sends real orders. From November 30 to December 24, 2026, it made 3.0%. Checking every hour made 2.7%, and buying right away made 3.5%. Four weeks is too short to show which is better.
 
+A copy of it runs on Cloudflare every minute while the market is open, starting December 28, 2026. See how it's doing on the [minute bot's live page](https://minute-bot.dominiquedes.workers.dev). It uses the stock list the daily bot saves each evening, and its code is in [`minute_cloud/`](minute_cloud).
+
 ## How the strategy works
 
 1. A stock is eligible if it has joined the S&P 500 and traded on each of the last 30 trading days.
@@ -113,6 +115,7 @@ I picked the settings using data up to the end of 2015, then ran the 2016 to 202
 | [`retest_currency.ipynb`](retest_currency.ipynb) | Tests the retest on Bitcoin, Ethereum and the euro in 2026 |
 | [`retest_final.ipynb`](retest_final.ipynb) | The final retest test on 2026 prices |
 | [`minute_bot.py`](minute_bot.py) | Checks for a retest every minute with fake money |
+| [`minute_cloud/`](minute_cloud) | The version of the minute bot that runs on Cloudflare, and its live page |
 | `retest_*.csv`, `minute_replay_results.csv` | Every result from the retest notebooks and the minute bot |
 | [`docs/index.html`](docs/index.html) | The live results page |
 | [`paper_start.json`](paper_start.json) | The stocks the slow version held in the backtest's last three days, so paper trading starts from there |

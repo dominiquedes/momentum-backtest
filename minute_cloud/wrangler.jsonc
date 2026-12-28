@@ -1,0 +1,11 @@
+{
+  "name": "minute-bot",
+  "main": "index.js",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": true,
+  "rules": [{ "type": "Text", "globs": ["**/*.html"] }],
+  // Every minute from 13:00 to 21:59 UTC on weekdays. The bot itself checks New York time.
+  "triggers": { "crons": ["* 13-21 * * MON-FRI"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "minute-bot", "database_id": "878b5ece-a6ea-4efc-86d3-44ecabb2485c" }],
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
