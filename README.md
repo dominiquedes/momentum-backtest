@@ -24,9 +24,11 @@ The backtest uses old prices. The live test runs the slow version (explained bel
 
 The benchmark runs next to it and buys every eligible stock in equal amounts. A few months is too short to show whether the strategy works, but it does show that the code runs properly on prices it has never seen.
 
-### Built with Claude
+### How I used AI
 
-I used Claude, an AI assistant, to set up the live test. Claude wrote `paper_trade.py`, the GitHub Actions schedule and the live results page. They run the strategy from my backtest in `momentum.ipynb`.
+I built the backtest step by step with Claude, an AI assistant, as a coach. Claude explained the ideas and gave me much of the code. I ran it, checked the numbers, fixed mistakes, and decided how to handle days without trades, which stocks could be bought and how often to trade.
+
+Claude also set up the live test: `paper_trade.py`, the GitHub Actions schedule and the live results page. They run the strategy from my backtest in `momentum.ipynb`.
 
 ## Backtest results
 
