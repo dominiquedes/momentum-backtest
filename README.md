@@ -14,7 +14,7 @@ This chart updates by itself after each trading day, whether the strategy is win
 
 ### How the live test works
 
-The backtest uses old prices. The live test runs the same rules on new ones, with a fake $100,000 and no broker.
+The backtest uses old prices. The live test runs the slow version (explained below) on new ones, with a fake $100,000 and no broker.
 
 1. Every weekday evening, GitHub runs [`paper_trade.py`](paper_trade.py) on a schedule.
 2. The script downloads the latest closing prices from Yahoo Finance and ranks the stocks again.
