@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momentum strategy, live test</title>
+<meta name="description" content="A stock momentum strategy tested every trading day on new prices with fake money, next to a benchmark.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 12l5-5 3 3 6-7' fill='none' stroke='%231d2bd8' stroke-width='2'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Spectral:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#f1f0f6);--soft:light-dark(#5c5a63,#a9a8b8);--line:light-dark(#dcdbe2,#2c2d3e);--blue:light-dark(#1d2bd8,#94a0ff);--grey:light-dark(#77757f,#a3a2b0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:clamp(28px,6vw,72px) max(5vw,16px)}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5.5vw,52px);max-width:17em}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:14px}
+section{margin-top:clamp(44px,6vw,72px)}
+p,ol,ul{max-width:68ch;margin:0 0 14px}
+li{margin-bottom:8px}
+a{color:var(--blue);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.lead{font-size:clamp(18px,2.2vw,21px);margin:18px 0 6px}
+.soft{color:var(--soft);font-size:15px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:14px 0 14px 12px;border-bottom:1px solid var(--line);vertical-align:baseline}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{font-size:14px;font-weight:600;color:var(--soft);line-height:1.3}
+tbody td{font-size:clamp(17px,3.2vw,28px)}
+tbody td:nth-child(2){color:var(--blue);font-weight:600}
+#live{margin-top:32px}
+#chart{display:block;width:100%;height:clamp(240px,40vw,380px)}
+#chart text{font:13px Inter,system-ui,sans-serif;fill:var(--soft)}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 16px;align-items:center;margin-bottom:12px}
+.bar div{display:flex;align-items:center;gap:10px;font-weight:600}
+.bar i{height:26px;background:var(--grey)}
+.bar.me i{background:var(--blue)}
+#owned{line-height:1.9;max-width:none}
+@media(max-width:480px){.bar{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Can last year’s best stocks keep winning? I’m testing it live.</h1>
+<p class="lead" id="status">Loading the latest results…</p>
+<p class="soft" id="updated">The money is fake. The stock prices are real.</p>
+</header>
+
+<div id="live" hidden>
+<table>
+<thead><tr><th>If you started with</th><th>Momentum strategy</th><th>All eligible stocks</th></tr></thead>
+<tbody id="money"></tbody>
+</table>
+<section id="chartbox" hidden>
+<h2>Change since the start</h2>
+<svg id="chart" role="img" aria-label="Line chart of the strategy and the benchmark since the test started"></svg>
+</section>
+</div>
+
+<section>
+<h2>How the live test works</h2>
+<ol>
+<li>Every weekday evening, a script on GitHub downloads the day’s closing prices.</li>
+<li>It ranks S&amp;P 500 stocks by how much they rose over the past year, leaving out the latest month.</li>
+<li>It buys stocks that enter the top 10% and sells the ones that leave the top 20%. Trades happen at the next day’s closing price, and each one costs 0.10%.</li>
+<li>It saves the result, and this page shows it.</li>
+</ol>
+<p>The benchmark buys every stock the strategy could choose from, in equal amounts. If the strategy can’t beat that, picking stocks by momentum didn’t help.</p>
+</section>
+
+<section>
+<h2>In the backtest, the strategy lost to the benchmark</h2>
+<p>Return per year from January 2016 to December 18, 2026, after a 0.10% trading cost:</p>
+<div class="bar me"><span>Momentum strategy</span><div><i style="width:69.5%"></i>13.9%</div></div>
+<div class="bar"><span>All eligible stocks</span><div><i style="width:74.5%"></i>14.9%</div></div>
+<p>I chose the rules using earlier years, then tested them on these. The live test shows how the same rules do on prices that didn’t exist when I wrote them.</p>
+</section>
+
+<section id="stocks" hidden>
+<h2 id="count"></h2>
+<p>Each one gets an equal share of the money.</p>
+<p id="owned"></p>
+<p id="next"></p>
+</section>
+
+<section>
+<h2>What to keep in mind</h2>
+<ul>
+<li>A few months is too short to show whether a strategy works.</li>
+<li>All three amounts come from one simulated $100,000 account, so they grow at the same rate. Small amounts would need a broker that sells parts of a share.</li>
+<li>The company list is from December 18, 2026, so later changes to the S&amp;P 500 aren’t included.</li>
+</ul>
+<p><a href="https://github.com/dominiquedes/momentum-backtest">Read the code and the full backtest</a> or <a href="https://github.com/dominiquedes/momentum-backtest/tree/paper-results">see every saved day and trade</a>.</p>
+<p class="soft">This is a student project, not investment advice.</p>
+</section>
+</main>
+
+<script>
+{
+// GitHub updates these files after each trading day, so this page never needs editing.
+const DATA = "https://raw.githubusercontent.com/dominiquedes/momentum-backtest/paper-results/";
+const AMOUNTS = [10, 100, 100000];
+const $ = id => document.getElementById(id);
+
+const day = text => new Date(text + "T12:00:00");
+const longDate = text => day(text).toLocaleDateString("en-US", {month: "long", day: "numeric", year: "numeric"});
+const shortDate = text => day(text).toLocaleDateString("en-US", {month: "short", day: "numeric"});
+const percent = (x, digits = 2) => (x < 0 ? "−" : "+") + Math.abs(x * 100).toFixed(digits) + "%";
+const dollars = (x, start) => x.toLocaleString("en-US", {style: "currency", currency: "USD",
+  minimumFractionDigits: start < 1000 ? 2 : 0, maximumFractionDigits: start < 1000 ? 2 : 0});
+
+function readHistory(csv) {
+  const [head, ...lines] = csv.trim().split(/\r?\n/).map(line => line.split(","));
+  const at = name => head.indexOf(name);
+  const rows = lines.map(c => ({date: c[at("date")], strategy: +c[at("strategy")], benchmark: +c[at("benchmark")]}));
+  // growth since the first day, so any starting amount can be shown
+  return rows.map(r => ({date: r.date, strategy: r.strategy / rows[0].strategy - 1, benchmark: r.benchmark / rows[0].benchmark - 1}));
+}
+
+function showResults(rows) {
+  const now = rows[rows.length - 1], days = rows.length - 1;
+  const gap = (now.strategy - now.benchmark) * 100, size = Math.abs(gap).toFixed(2);
+  $("status").textContent = days === 0
+    ? "The account just opened. The first result comes after the next trading day."
+    : `After ${days} trading day${days === 1 ? "" : "s"}, the strategy is ` +
+      (size === "0.00" ? "even with buying every eligible stock."
+        : `${size} percentage points ${gap > 0 ? "ahead of" : "behind"} buying every eligible stock.`);
+  $("updated").textContent = `Updated with closing prices from ${longDate(now.date)}. The money is fake. The stock prices are real.`;
+  for (const start of AMOUNTS) {
+    const row = $("money").insertRow();
+    row.insertCell().textContent = "$" + start.toLocaleString("en-US");
+    row.insertCell().textContent = dollars(start * (1 + now.strategy), start);
+    row.insertCell().textContent = dollars(start * (1 + now.benchmark), start);
+  }
+  $("live").hidden = false;
+  if (days > 0) {
+    $("chartbox").hidden = false;
+    const watcher = new ResizeObserver(() => draw(rows));
+    watcher.observe($("chart"));
+  }
+}
+
+function draw(rows) {
+  const svg = $("chart"), W = svg.clientWidth, H = svg.clientHeight;
+  const narrow = W < 560, left = 52, right = narrow ? 62 : 190, top = 14, bottom = 30;
+  const values = rows.flatMap(r => [r.strategy, r.benchmark]).concat(0);
+  let low = Math.min(...values), high = Math.max(...values);
+  const raw = Math.max(high - low, 0.004) / 4, power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map(n => n * power).find(s => s >= raw);
+  low = Math.floor(low / step + 1e-9) * step; high = Math.ceil(high / step - 1e-9) * step;
+  if (high === low) high += step;
+  const x = i => left + (W - left - right) * i / (rows.length - 1);
+  const y = v => top + (H - top - bottom) * (high - v) / (high - low);
+  const digits = Math.max(0, -Math.floor(Math.log10(step * 100) + 1e-9));
+  let out = "";
+  for (let k = Math.round(low / step); k <= Math.round(high / step); k++) {
+    const v = k * step;
+    out += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${k === 0 ? 'stroke-width="2"' : ""}/>` +
+      `<text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${k === 0 ? "0%" : percent(v, digits)}</text>`;
+  }
+  const last = rows.length - 1;
+  out += `<text x="${left}" y="${H - 6}">${shortDate(rows[0].date)}</text>` +
+    `<text x="${W - right}" y="${H - 6}" text-anchor="end">${shortDate(rows[last].date)}</text>`;
+  const ends = {strategy: y(rows[last].strategy), benchmark: y(rows[last].benchmark)};
+  const space = narrow ? 18 : 20, close = space - Math.abs(ends.strategy - ends.benchmark);
+  const push = close > 0 ? close / 2 : 0, up = ends.strategy <= ends.benchmark ? -1 : 1;
+  const label = {strategy: ends.strategy + up * push, benchmark: ends.benchmark - up * push};
+  for (const [key, color, name] of [["benchmark", "var(--grey)", "All eligible stocks"], ["strategy", "var(--blue)", "Momentum strategy"]]) {
+    out += `<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" points="${rows.map((r, i) => x(i) + "," + y(r[key])).join(" ")}"/>` +
+      `<circle cx="${x(last)}" cy="${ends[key]}" r="4" fill="${color}"/>` +
+      `<text x="${x(last) + 9}" y="${label[key] + 4}" style="fill:${color};font-weight:600">${narrow ? "" : name + " "}${percent(rows[last][key], narrow ? 1 : 2)}</text>`;
+  }
+  svg.innerHTML = out;
+}
+
+function showStocks(state) {
+  const [, held, latest] = state.days;
+  const buys = latest.picks.filter(s => !held.picks.includes(s));
+  const sells = held.picks.filter(s => !latest.picks.includes(s));
+  $("count").textContent = `The ${held.picks.length} stocks it owns now`;
+  $("owned").textContent = held.picks.join(", ");
+  $("next").textContent = `At the next trading day’s close, it will buy ${buys.join(", ") || "nothing"} and sell ${sells.join(", ") || "nothing"}.`;
+  $("stocks").hidden = false;
+}
+
+async function get(file) {
+  const reply = await fetch(DATA + file);
+  if (reply.status === 404) throw new Error("not started");
+  if (!reply.ok) throw new Error("no answer");
+  return reply.text();
+}
+
+get("history.csv").then(csv => showResults(readHistory(csv))).catch(error => {
+  $("status").textContent = error.message === "not started"
+    ? "The live test hasn’t started yet. Results will show up here after the first run."
+    : "The latest results didn’t load. Refresh the page to try again.";
+});
+get("state.json").then(text => showStocks(JSON.parse(text))).catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,26 @@ If you buy the S&P 500 stocks that rose the most over the past year, do you beat
 
 **In my test, no.** From 2016 to 2026 the strategy made 13.9% a year after trading costs. Holding every eligible stock in equal amounts made 14.9% a year, with smaller ups and downs.
 
-## Results
+## Live results
+
+**[See the live results page](https://dominiquedes.github.io/momentum-backtest/)** for what $10, $100 and $100,000 would be worth now.
+
+![Growth of the strategy and the benchmark since the live test started](https://raw.githubusercontent.com/dominiquedes/momentum-backtest/paper-results/chart.png)
+
+This chart updates by itself after each trading day, whether the strategy is winning or losing.
+
+### How the live test works
+
+The backtest uses old prices. The live test runs the same rules on new ones, with a fake $100,000 and no broker.
+
+1. Every weekday evening, GitHub runs [`paper_trade.py`](paper_trade.py) on a schedule.
+2. The script downloads the latest closing prices from Yahoo Finance and ranks the stocks again.
+3. It buys and sells at the next day's closing price and takes off a 0.10% cost for each trade.
+4. It saves the account value, the stocks it owns and every trade on the [`paper-results` branch](https://github.com/dominiquedes/momentum-backtest/tree/paper-results). The live page and the chart above read from there.
+
+The benchmark runs next to it and buys every eligible stock in equal amounts. A few months is too short to show whether the strategy works, but it does show that the code runs properly on prices it has never seen.
+
+## Backtest results
 
 These are the final test years, January 2016 to December 18, 2026, with a trading cost of 0.10%. I chose the "slow" version as my main result before running this test.
 
@@ -58,6 +77,7 @@ I picked the settings using data up to the end of 2015, then ran the 2016 to 202
 | [`trading rules.md`](trading%20rules.md) | The trading rules and why I chose the slow version |
 | [`decision_notes.md`](decision_notes.md) | My rule for days when a stock doesn't trade |
 | [`paper_trade.py`](paper_trade.py) | Runs the slow version forward each day with fake money |
+| [`docs/index.html`](docs/index.html) | The live results page |
 | [`paper_start.json`](paper_start.json) | The stocks the slow version held in the backtest's last three days, so paper trading starts from there |
 | `data/` | The company list and the cleaned prices and volumes |
 
@@ -80,10 +100,5 @@ To run the test, run both cells in `test_momentum.ipynb`, then run `test_momentu
 
 - Companies that left the S&P 500 are missing, so all of these returns are probably still too high.
 - I saw prices from after 2015 while cleaning the data, so the final test wasn't completely blind.
+- The live test uses the S&P 500 list from December 18, 2026, so later changes to the index aren't included.
 - The trading costs leave out the small daily trades needed to keep every stock at an equal share.
-
-## Paper trading
-
-The slow version now runs every weekday evening with a fake $100,000, on prices it has never seen. See [how it's doing](https://github.com/dominiquedes/momentum-backtest/tree/paper-results).
-
-GitHub runs [`paper_trade.py`](paper_trade.py) on a schedule. The script downloads new prices from Yahoo Finance, updates the picks and saves the results next to the benchmark.

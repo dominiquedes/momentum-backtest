@@ -14,6 +14,7 @@ START_MONEY = 100_000
 COST = 0.001          # 0.10% of every dollar bought or sold
 RESULTS = Path("results")
 BENCHMARK_NAME = "All eligible stocks"
+WEBSITE = "https://dominiquedes.github.io/momentum-backtest/"
 
 
 # ---------- The strategy, same rules as momentum.ipynb ----------
@@ -139,15 +140,22 @@ def draw_chart(history):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    growth = history[["strategy", "benchmark"]].div(history[["strategy", "benchmark"]].iloc[0]) - 1
+    now = growth.iloc[-1]
+    marker = "o" if len(history) == 1 else None
+
     fig, ax = plt.subplots(figsize=(9, 4.5))
-    ax.plot(history.index, history["strategy"], color="#2a78d6", linewidth=2, label="Momentum strategy")
-    ax.plot(history.index, history["benchmark"], color="#8a8985", linewidth=2, label=BENCHMARK_NAME)
-    ax.set_title("Fake $100,000 since " + f"{history.index[0]:%B} {history.index[0].day}, {history.index[0].year}", loc="left")
-    ax.yaxis.set_major_formatter(lambda value, _: f"${value:,.0f}")
+    ax.plot(growth.index, growth["benchmark"], color="#8a8985", linewidth=2, marker=marker,
+            label=f"{BENCHMARK_NAME} {now['benchmark']:+.2%}")
+    ax.plot(growth.index, growth["strategy"], color="#1d2bd8", linewidth=2, marker=marker,
+            label=f"Momentum strategy {now['strategy']:+.2%}")
+    ax.set_title(f"Live test with fake money, through {now.name:%B} {now.name.day}, {now.name.year}", loc="left")
+    ax.yaxis.set_major_formatter(lambda value, _: "0%" if abs(value) < 1e-9 else f"{value:+.2%}")
     ax.grid(axis="y", color="#e5e5e2")
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.legend(frameon=False)
-    fig.autofmt_xdate()
+    ticks = growth.index[:: max(1, len(growth) // 6)]
+    ax.set_xticks(ticks, [f"{day:%b} {day.day}" for day in ticks])
     fig.tight_layout()
     fig.savefig(RESULTS / "chart.png", dpi=150)
     plt.close(fig)
@@ -176,12 +184,12 @@ def write_page(state, history, warnings):
     page = [
         "# Paper trading results", "",
         f"Last updated with closing prices from **{now.name:%B} {now.name.day}, {now.name.year}**. This is fake money.", "",
+        f"The [live page]({WEBSITE}) shows the same results for $10, $100 and $100,000.", "",
         summary, "",
         "| | Value | Return | Worst drop | Trading costs |", "|---|---|---|---|---|",
         line("**Momentum strategy**", "strategy"), line(BENCHMARK_NAME, "benchmark"), "",
     ]
-    if days > 0:
-        page += ["![Value of the strategy and the benchmark over time](chart.png)", ""]
+    page += ["![Growth of the strategy and the benchmark over time](chart.png)", ""]
     page += [
         "## Next trades", "",
         "These happen at the next trading day's closing price.", "",
@@ -227,8 +235,7 @@ def main():
 
     history = pd.DataFrame(state["history"]).set_index("date")
     history.index = pd.to_datetime(history.index)
-    if len(history) > 1:
-        draw_chart(history)
+    draw_chart(history)
     write_page(state, history, warnings)
     history.round(4).to_csv(RESULTS / "history.csv")
     pd.DataFrame(state["trades"], columns=["date", "action", "symbol"]).to_csv(RESULTS / "trades.csv", index=False)
