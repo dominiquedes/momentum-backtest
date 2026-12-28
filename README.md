@@ -2,12 +2,16 @@
 
 Last updated with closing prices from **December 24, 2026**. This is fake money.
 
+The [live page](https://dominiquedes.github.io/momentum-backtest/) shows the same results for $10, $100 and $100,000.
+
 The account just opened. The first result comes after the next trading day.
 
 | | Value | Return | Worst drop | Trading costs |
 |---|---|---|---|---|
 | **Momentum strategy** | $100,000 | +0.00% | 0.00% | $0 |
 | All eligible stocks | $100,000 | +0.00% | 0.00% | $0 |
+
+![Growth of the strategy and the benchmark over time](chart.png)
 
 ## Next trades
 
