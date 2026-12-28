@@ -14,14 +14,19 @@ This chart updates by itself after each trading day, whether the strategy is win
 
 ### How the live test works
 
-The backtest uses old prices. The live test runs the slow version (explained below) on new ones, with a fake $100,000 and no broker.
+The backtest uses old prices. The live test runs the slow version (explained below) on new ones, with a fake $100,000 and no broker. It opened with the closing prices from December 24, 2026, and started with the stocks the strategy already owned at the end of the backtest.
 
-1. Every weekday evening, GitHub runs [`paper_trade.py`](paper_trade.py) on a schedule.
-2. The script downloads the latest closing prices from Yahoo Finance and ranks the stocks again.
-3. It buys and sells at the next day's closing price and takes off a 0.10% cost for each trade.
-4. It saves the account value, the stocks it owns and every trade on the [`paper-results` branch](https://github.com/dominiquedes/momentum-backtest/tree/paper-results). The live page and the chart above read from there.
+1. **Get new prices.** Every weekday evening, GitHub Actions runs [`paper_trade.py`](paper_trade.py) on [a schedule](.github/workflows/paper_trade.yml). The script downloads closing prices and volumes from Yahoo Finance.
+2. **Rank the stocks.** It ranks every eligible stock by momentum, with the same rules as the backtest.
+3. **Update the picks.** It adds stocks that entered the top 10% and drops the ones that left the top 20%. These trades happen at the next trading day's closing price, so the test never uses a price before it exists.
+4. **Update the account.** It adds the day's gain or loss and takes off a 0.10% cost for each trade.
+5. **Save the results.** The account value, the stocks it owns and every trade go to the [`paper-results` branch](https://github.com/dominiquedes/momentum-backtest/tree/paper-results). The live page and the chart above read from there.
 
 The benchmark runs next to it and buys every eligible stock in equal amounts. A few months is too short to show whether the strategy works, but it does show that the code runs properly on prices it has never seen.
+
+### Built with Claude
+
+I used Claude, an AI assistant, to set up the live test. Claude wrote `paper_trade.py`, the GitHub Actions schedule and the live results page. They run the strategy from my backtest in `momentum.ipynb`.
 
 ## Backtest results
 
