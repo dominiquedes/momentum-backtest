@@ -57,6 +57,8 @@ I picked the settings using data up to the end of 2015, then ran the 2016 to 202
 | [`data.ipynb`](data.ipynb) | A first draft of the setting that locks the test years |
 | [`trading rules.md`](trading%20rules.md) | The trading rules and why I chose the slow version |
 | [`decision_notes.md`](decision_notes.md) | My rule for days when a stock doesn't trade |
+| [`paper_trade.py`](paper_trade.py) | Runs the slow version forward each day with fake money |
+| [`paper_start.json`](paper_start.json) | The stocks the slow version held in the backtest's last three days, so paper trading starts from there |
 | `data/` | The company list and the cleaned prices and volumes |
 
 ## Run it
@@ -80,6 +82,8 @@ To run the test, run both cells in `test_momentum.ipynb`, then run `test_momentu
 - I saw prices from after 2015 while cleaning the data, so the final test wasn't completely blind.
 - The trading costs leave out the small daily trades needed to keep every stock at an equal share.
 
-## Next step
+## Paper trading
 
-I plan to run the slow version as a bot in a paper trading account, which uses fake money. It isn't built yet.
+The slow version now runs every weekday evening with a fake $100,000, on prices it has never seen. See [how it's doing](https://github.com/dominiquedes/momentum-backtest/tree/paper-results).
+
+GitHub runs [`paper_trade.py`](paper_trade.py) on a schedule. The script downloads new prices from Yahoo Finance, updates the picks and saves the results next to the benchmark.
