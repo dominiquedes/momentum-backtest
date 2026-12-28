@@ -27,3 +27,11 @@ costs
 test 0%, .10%, .25%, 0.5% per trade 
 
 
+version my bot runs
+slow. from 2001 to 2015 it made 10.7% a year instead of 7.6% for daily, at a 0.10% cost.
+monthly made 10.9%, but i want a bot that checks every day
+
+final test
+the slow version at a 0.10% cost, 2016-01-01 to 2026-12-18
+i run it once and report it, good or bad
+i chose everything using data up to 2015, but i saw later prices while cleaning
