@@ -1,15 +1,15 @@
 # Paper trading results
 
-Last updated with closing prices from **December 24, 2026**. This is fake money.
+Last updated with closing prices from **December 28, 2026**. This is fake money.
 
 The [live page](https://dominiquedes.github.io/momentum-backtest/) shows the same results for $10, $100 and $100,000.
 
-The account just opened. The first result comes after the next trading day.
+After 1 trading day, the strategy is **0.20 points ahead of** the benchmark.
 
 | | Value | Return | Worst drop | Trading costs |
 |---|---|---|---|---|
-| **Momentum strategy** | $100,000 | +0.00% | 0.00% | $0 |
-| All eligible stocks | $100,000 | +0.00% | 0.00% | $0 |
+| **Momentum strategy** | $100,067 | +0.07% | 0.00% | $100 |
+| All eligible stocks | $99,864 | -0.14% | -0.14% | $100 |
 
 ![Growth of the strategy and the benchmark over time](chart.png)
 
@@ -17,8 +17,8 @@ The account just opened. The first result comes after the next trading day.
 
 These happen at the next trading day's closing price.
 
-- Buy: BAX, GILD
-- Sell: ANET, MPWR
+- Buy: nothing
+- Sell: nothing
 
 ## Stocks it owns now (71)
 
@@ -28,8 +28,8 @@ Each one gets an equal share of the money.
 |---|---|
 | AMD | Advanced Micro Devices |
 | AMGN | Amgen |
-| ANET | Arista Networks |
 | APA | APA Corporation |
+| BAX | Baxter International |
 | BBY | Best Buy |
 | BDX | Becton Dickinson |
 | BE | Bloom Energy |
@@ -52,6 +52,7 @@ Each one gets an equal share of the money.
 | EOG | EOG Resources |
 | FDX | FedEx |
 | FTNT | Fortinet |
+| GILD | Gilead Sciences |
 | GNRC | Generac |
 | GRMN | Garmin |
 | GWW | W. W. Grainger |
@@ -67,7 +68,6 @@ Each one gets an equal share of the money.
 | LYB | LyondellBasell |
 | MAR | Marriott International |
 | MPC | Marathon Petroleum |
-| MPWR | Monolithic Power Systems |
 | MRK | Merck & Co. |
 | MRNA | Moderna |
 | MRVL | Marvell Technology |
