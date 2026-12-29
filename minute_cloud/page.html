@@ -26,6 +26,9 @@ thead th{font-size:14px;color:var(--soft)}
 #money td{font-size:clamp(17px,3.2vw,28px);padding:14px 0 14px 12px}
 #money td:first-child{padding-left:0}
 #money td:nth-child(2){color:var(--blue);font-weight:600}
+.log td:first-child{white-space:nowrap;width:10em;color:var(--soft);vertical-align:top}
+.log td:last-child{text-align:left}
+@media(max-width:480px){.log td{display:block;width:auto!important;padding:10px 0;border:0}.log td:first-child{padding-bottom:0;font-size:14px}.log td:last-child{padding-top:0;border-bottom:1px solid var(--line)}}
 svg{display:block;width:100%;height:clamp(220px,36vw,340px)}
 svg text{font:13px system-ui,sans-serif;fill:var(--soft)}
 </style>
@@ -40,6 +43,8 @@ svg text{font:13px system-ui,sans-serif;fill:var(--soft)}
 <thead><tr><th>If you started with</th><th>Minute bot</th><th>S&amp;P 500 fund (SPY)</th></tr></thead>
 <tbody id="money"></tbody>
 </table>
+<section><h2>What the bot did</h2><p id="summary"></p><div class="scroll"><table id="actions" class="log"></table></div>
+<p class="soft" style="margin-top:14px">Claude coded this feature, Dom brought it up, double checked and approved.</p></section>
 <section><h2 id="todaytitle">Today, minute by minute</h2><svg id="today" role="img" aria-label="Line chart of the bot and SPY today"></svg></section>
 <section id="allbox" hidden><h2>Since the start</h2><svg id="all" role="img" aria-label="Line chart of the bot and SPY at the end of each day"></svg></section>
 <section><h2>Waiting for a dip</h2><p id="nowait"></p><div class="scroll"><table id="waiting"></table></div></section>
@@ -114,11 +119,17 @@ async function refresh() {
     (d.stale ? ` The newest stock list is late, so it’s using the one from ${d.listDate}.` : "") + " The money is fake. The stock prices are real.";
   rows($("money"), null, [10, 100, 1000, 100000].map(m => [dollars(m, 0), dollars(m * (1 + bot)), dollars(m * (1 + spy))]));
   $("todaytitle").textContent = `${time(d.checked, { weekday: "long", ...DAY })}, minute by minute`;
+  const today = d.minutes.filter(p => time(p.time, DAY) === time(d.checked, DAY)).map(p => p.time);
+  const skipped = today.slice(1).reduce((n, t, i) => n + Math.max(0, Math.round((t - today[i]) / 60) - 1), 0);
+  const count = (n, one, many) => `${n || "no"} ${n === 1 ? one : many}`;
+  $("summary").textContent = `${time(d.checked, DAY)}: ${count(today.length, "check", "checks")}, ${count(skipped, "skipped minute", "skipped minutes")} and ${count(d.tradesToday, "trade", "trades")}.` +
+    (d.waiting.length || d.selling.length || d.tradesToday ? "" : " It only trades when a stock joins or leaves the list, and none did.");
+  rows($("actions"), null, d.actions.map(a => [time(a.time, { ...DAY, hour: "numeric", minute: "2-digit" }), a.text]));
   const change = p => [p.value / d.start - 1, p.spy / d.spyStart - 1];
   if (d.minutes.length) draw($("today"), d.minutes.map(p => [p.time, ...change(p)]), t => time(t));
   if (d.days.length > 1) { $("allbox").hidden = false; draw($("all"), d.days.map((p, i) => [i, ...change(p)]), i => d.days[i].day); }
   $("nowait").textContent = d.waiting.length ? "It buys these on the first dip to yesterday’s low, or at the close on day 10." : "It isn’t waiting for any stock right now. New ones show up when the list changes.";
-  rows($("waiting"), ["Stock", "Price now", "Yesterday’s low", "Days waited"], d.waiting.map(w => [w.symbol, w.price ? dollars(w.price) : "–", w.low ? dollars(w.low) : "–", w.days]));
+  rows($("waiting"), ["Stock", "Price now", "Yesterday’s low", "Days waited", "Today"], d.waiting.map(w => [w.symbol, w.price ? dollars(w.price) : "–", w.low ? dollars(w.low) : "–", w.days, ["Has to rise 1% first", "Rose 1%, has to come back", "Came back, has to hold", "Fell too far, tries again tomorrow"][w.step]]));
   $("notrades").textContent = d.trades.length ? "" : "No trades since the account opened.";
   rows($("trades"), ["When", "Trade", "Price", "Why"], d.trades.map(t => [time(t.time, { ...DAY, hour: "numeric", minute: "2-digit" }), `${t.action} ${t.symbol}`, dollars(t.price), t.why]));
   $("count").textContent = `It owns ${d.owned.length} stocks`;

@@ -23,7 +23,7 @@ export function followDip(seen, bar, oldLow) {
 }
 
 export function newAccount(money) {
-  return { start: money, cash: money, shares: {}, waiting: {}, last: {}, selling: [], lows: {}, seen: {},
+  return { start: money, cash: money, shares: {}, waiting: {}, last: {}, selling: [], lows: {}, seen: {}, told: {}, tradesToday: 0,
            day: null, done: null, listDate: null, stale: false, opened: null, spyStart: null, minute: 0 };
 }
 
@@ -82,6 +82,24 @@ export function splitRatio(savedClose, yahooClose) {
   return 1;
 }
 
+// ---------- Telling people what it does ----------
+
+const { format: money } = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const names = list => list.length ? list.join(", ") : "none";
+const niceDate = date => new Date(`${date}T12:00:00Z`).toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+/** How far a stock's dip has come today. */
+const STEPS = {
+  1: (s, low) => `${s} rose 1% above yesterday’s low of ${money(low)}. Now it has to come back to it.`,
+  2: (s, low) => `${s} came back to yesterday’s low of ${money(low)}. Now it has to finish a minute above it.`,
+  3: (s, low) => `${s} fell 1% below yesterday’s low of ${money(low)}, so the bot won’t buy it on a dip today.`,
+};
+const step = seen => seen.over ? 3 : seen.touched ? 2 : seen.lifted ? 1 : 0;
+
+function describeTrade(trade) {
+  return `${trade.action === "buy" ? "Bought" : "Sold"} ${trade.symbol} at ${money(trade.price)}: ${trade.why === "low retest" ? "it dipped to yesterday’s low and held" : trade.why}.`;
+}
+
 // ---------- The clock ----------
 
 const clock = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", hourCycle: "h23", weekday: "short",
@@ -104,10 +122,11 @@ export function closingTime({ date, weekday }) {
 
 // ---------- One look at the market ----------
 
-/** Changes the account and returns { note, trades }. trades is null when the market is closed. */
+/** Changes the account and returns { note, trades, actions }. trades is null when the market is closed. */
 export async function look(account, seconds, market) {
-  const now = newYork(seconds), closeAt = closingTime(now), trades = [];
+  const now = newYork(seconds), closeAt = closingTime(now), trades = [], actions = [];
   const midnight = seconds - seconds % 60 - now.minutes * 60;
+  const trade = made => { trades.push(...made); actions.push(...made.map(describeTrade)); };
   const closed = note => ({ note, trades: null });
   if (now.weekend || now.minutes < 9 * 60 + 31 || now.minutes >= closeAt + 10 || account.done === now.date)
     return closed("market closed");
@@ -127,9 +146,15 @@ export async function look(account, seconds, market) {
 
   const newDay = account.day !== now.date;
   if (newDay) {
-    for (const s of owned) if (closes[s]) account.shares[s] *= splitRatio(account.last[s], closes[s]);
+    for (const s of owned) if (closes[s]) {
+      const ratio = splitRatio(account.last[s], closes[s]);
+      account.shares[s] *= ratio;
+      if (ratio !== 1) actions.push(`${s} split its stock, so the number of shares changed.`);
+    }
     account.lows = {};
     account.seen = {};
+    account.told = {};
+    account.tradesToday = 0;
   }
   Object.assign(account.last, prices);
   if (newDay || (account.stale && now.minutes % 5 === 0)) {
@@ -143,11 +168,18 @@ export async function look(account, seconds, market) {
         if (list.stocks.filter(s => prices[s]).length < list.stocks.length * 0.9) throw new Error("too many prices are missing");
         trades.push(...changeTo(account, list.stocks, Object.fromEntries(list.stocks.map(s => [s, "already on the list"]))));
         account.opened = seconds; account.spyStart = prices.SPY;
+        actions.push(`Opened the account and bought the ${list.stocks.length} stocks already on the list.`);
       }
+      const waitedFor = Object.keys(account.waiting);
       startDay(account, list.stocks);
+      const joined = Object.keys(account.waiting).filter(s => !waitedFor.includes(s));
+      const left = [...account.selling, ...waitedFor.filter(s => !(s in account.waiting))].sort();
+      actions.push(`Loaded the stock list from ${niceDate(list.date)}. ` + (joined.length || left.length
+        ? `Joined: ${names(joined)}. Left: ${names(left)}.` : "No stock joined or left."));
       account.listDate = list.date;
     }
     account.stale = list.date !== yesterday;            // the daily bot hasn't saved the newest list yet
+    if (newDay && account.stale) actions.push("The daily bot hasn’t saved its newest list yet. This bot will keep checking for it.");
     account.day = now.date;
   }
 
@@ -158,7 +190,7 @@ export async function look(account, seconds, market) {
   }));
 
   // Look for a finished retest
-  account.seen ??= {};
+  account.seen ??= {}; account.told ??= {}; account.tradesToday ??= 0;
   const ready = waiting.filter(s => account.lows[s] && prices[s] && !account.seen[s]?.over);
   const room = Math.max(1, MAX_REQUESTS - market.requests()), from = ready.length > room ? (now.minutes * room) % ready.length : 0;
   const dips = [];
@@ -169,20 +201,28 @@ export async function look(account, seconds, market) {
       const bars = (await market.minutes(s, seen.from, seconds)).filter(b => b.time >= seen.from && b.time + 60 <= seconds);
       const sofar = { ...seen }, found = bars.find(b => followDip(sofar, b, account.lows[s]));
       if (found && seconds - found.time <= 300) { dips.push(s); return; }      // an older one was missed
+      if (!found && step(sofar) > (account.told[s] ?? 0)) actions.push(STEPS[account.told[s] = step(sofar)](s, account.lows[s]));
       for (const b of bars) if (seconds - b.time > 300) { followDip(seen, b, account.lows[s]); seen.from = b.time + 60; }
     } catch { /* tries again next minute */ }
   }));
   for (const s of dips.sort()) {
     delete account.waiting[s];
     delete account.seen[s];
-    trades.push(...changeTo(account, [...Object.keys(account.shares), s], { [s]: "low retest" }));
+    delete account.told[s];
+    trade(changeTo(account, [...Object.keys(account.shares), s], { [s]: "low retest" }));
   }
 
   // From two minutes before the close: sell what left the list, buy what waited 10 days
   if (now.minutes >= closeAt - 2) {
-    trades.push(...endDay(account, prices));
+    trade(endDay(account, prices));
     account.done = now.date;
   }
+  const opening = account.opened === seconds ? trades.filter(t => t.why === "already on the list").length : 0;
+  account.tradesToday += trades.length - opening;
+  if (account.done === now.date) {
+    const n = account.tradesToday;
+    actions.push(`Finished for the day with ${money(value(account))} and ${n === 0 ? "no trades" : n === 1 ? "1 trade" : `${n} trades`}.`);
+  }
   return { note: `owns ${Object.keys(account.shares).length}, waiting for ${Object.keys(account.waiting).length}, ${trades.length} trades`,
-           trades, spy: prices.SPY };
+           trades, actions, spy: prices.SPY };
 }

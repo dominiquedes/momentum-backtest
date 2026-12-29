@@ -88,6 +88,8 @@ A retest is when a price comes back to an earlier high or low and holds there. I
 
 A copy of it runs on Cloudflare every minute while the market is open, starting December 28, 2026. See how it's doing on the [minute bot's live page](https://minute-bot.dominiquedes.workers.dev). It uses the stock list the daily bot saves each evening, and its code is in [`minute_cloud/`](minute_cloud).
 
+The live page also lists every action the bot takes, such as loading the stock list, following a dip, trading or skipping a check. Claude coded this feature, Dom brought it up, double checked and approved.
+
 ## How the strategy works
 
 1. A stock is eligible if it has joined the S&P 500 and traded on each of the last 30 trading days.
