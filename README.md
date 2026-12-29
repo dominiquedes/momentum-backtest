@@ -16,7 +16,7 @@ This chart updates by itself after each trading day, whether the strategy is win
 
 The backtest uses old prices. The live test runs the slow version (explained below) on new ones, with a fake $100,000 and no broker. It opened with the closing prices from December 24, 2026, and started with the stocks the strategy already owned at the end of the backtest.
 
-1. **Get new prices.** Every weekday evening, GitHub Actions runs [`paper_trade.py`](paper_trade.py) on [a schedule](.github/workflows/paper_trade.yml). The script downloads closing prices and volumes from Yahoo Finance.
+1. **Get new prices.** Each weekday evening, GitHub Actions runs [`paper_trade.py`](paper_trade.py) on [a schedule](.github/workflows/paper_trade.yml). It tries again the next morning in case the closing prices were late. The script downloads closing prices and volumes from Yahoo Finance.
 2. **Rank the stocks.** It ranks every eligible stock by momentum, with the same rules as the backtest.
 3. **Update the picks.** It adds stocks that entered the top 10% and drops the ones that left the top 20%. These trades happen at the next trading day's closing price, so the test never uses a price before it exists.
 4. **Update the account.** It adds the day's gain or loss and takes off a 0.10% cost for each trade.

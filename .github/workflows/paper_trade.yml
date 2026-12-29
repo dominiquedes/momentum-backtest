@@ -1,10 +1,14 @@
-# Runs paper_trade.py every weekday evening on GitHub's computers
+# Runs paper_trade.py after each trading day on GitHub's computers
 # and saves the results on a separate branch called paper-results.
 name: Paper trading
 
 on:
   schedule:
     - cron: "47 22 * * 1-5"     # 5:47 PM Eastern in winter, 6:47 PM in summer
+    # Two more tries the next morning, in case GitHub skipped the evening run
+    # or Yahoo posted the closing prices late. Days already saved are skipped.
+    - cron: "23 11 * * 2-6"     # 6:23 AM Eastern in winter, 7:23 AM in summer
+    - cron: "41 14 * * 2-6"     # 9:41 AM Eastern in winter, 10:41 AM in summer
   workflow_dispatch:            # adds a "Run workflow" button
   push:
     branches: [main]
