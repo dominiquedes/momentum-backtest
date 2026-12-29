@@ -8,9 +8,13 @@ const YAHOO = "https://query1.finance.yahoo.com/v8/finance/";
 
 function yahooMarket() {
   let requests = 0;
-  const get = async url => {
+  const get = async (url, again = true) => {
     requests++;
-    const reply = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(12_000) });
+    try { return await getOnce(url); }
+    catch (problem) { if (!again) throw problem; return get(url, false); }      // tries a second time
+  };
+  const getOnce = async url => {
+    const reply = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8_000) });
     if (!reply.ok) { await reply.body?.cancel(); throw new Error(`${new URL(url).hostname} answered ${reply.status}`); }
     return reply.json();
   };
@@ -46,7 +50,7 @@ async function everyMinute(env, seconds) {
   const saved = await env.DB.prepare("SELECT version, body FROM state WHERE id = 1").first();
   const account = saved ? JSON.parse(saved.body) : newAccount(START_MONEY), version = saved?.version ?? 0;
   if (seconds <= account.minute) return "this minute is already done";
-  const { note, trades, spy } = await look(account, seconds, yahooMarket());
+  const { note, trades, actions, spy } = await look(account, seconds, yahooMarket());
   if (!trades) return note;
   account.minute = seconds;
 
@@ -61,6 +65,8 @@ async function everyMinute(env, seconds) {
     ...(trades.length ? [env.DB.prepare(`INSERT INTO trades (time, action, symbol, price, why)
       SELECT ?1, x.value ->> 'action', x.value ->> 'symbol', x.value ->> 'price', x.value ->> 'why'
       FROM json_each(?2) x WHERE (SELECT run FROM state WHERE id = 1) = ?3`).bind(seconds, JSON.stringify(trades), run)] : []),
+    ...(actions.length ? [env.DB.prepare(`INSERT INTO actions (time, text)
+      SELECT ?1, x.value FROM json_each(?2) x WHERE (SELECT run FROM state WHERE id = 1) = ?3`).bind(seconds, JSON.stringify(actions), run)] : []),
   ]);
   return note;
 }
@@ -69,15 +75,16 @@ async function results(env) {
   const saved = await env.DB.prepare("SELECT body FROM state WHERE id = 1").first();
   if (!saved) return { opened: null };
   const a = JSON.parse(saved.body);
-  const [minutes, days, trades] = await env.DB.batch([
+  const [minutes, days, trades, actions] = await env.DB.batch([
     env.DB.prepare("SELECT time, value, spy FROM minutes WHERE time > ? ORDER BY time").bind(a.minute - 8 * 3600),
     env.DB.prepare("SELECT day, value, spy FROM days ORDER BY day"),
     env.DB.prepare("SELECT time, action, symbol, price, why FROM trades WHERE why <> 'already on the list' ORDER BY id DESC LIMIT 25"),
+    env.DB.prepare("SELECT time, text FROM actions ORDER BY time DESC, id DESC LIMIT 40"),
   ]);
   return { start: a.start, spyStart: a.spyStart, opened: a.opened, checked: a.minute, day: a.day, done: a.done === a.day,
     listDate: a.listDate, stale: a.stale, value: value(a), owned: Object.keys(a.shares).sort(), selling: a.selling,
-    waiting: Object.entries(a.waiting).map(([symbol, days]) => ({ symbol, days, low: a.lows[symbol] ?? null, price: a.last[symbol] ?? null })),
-    minutes: minutes.results, days: days.results, trades: trades.results };
+    waiting: Object.entries(a.waiting).map(([symbol, days]) => ({ symbol, days, step: a.told?.[symbol] ?? 0, low: a.lows[symbol] ?? null, price: a.last[symbol] ?? null })),
+    minutes: minutes.results, days: days.results, trades: trades.results, actions: actions.results, tradesToday: a.tradesToday ?? 0 };
 }
 
 export default {
@@ -85,8 +92,11 @@ export default {
     const time = Math.floor(event.scheduledTime / 1000);
     try {
       console.log(JSON.stringify({ time, note: await everyMinute(env, time) }));
-    } catch (problem) {                                 // nothing is saved, so the next minute starts clean
+    } catch (problem) {                                 // the account isn't saved, so the next minute starts clean
       console.error(JSON.stringify({ time, skipped: String(problem) }));
+      await env.DB.prepare(`INSERT INTO actions (time, text) SELECT ?1, ?2
+        WHERE NOT EXISTS (SELECT 1 FROM actions WHERE time > ?1 - 1800 AND text = ?2)`)   // at most twice an hour
+        .bind(time, "Skipped a check because some prices didn’t load.").run().catch(() => {});
       throw problem;
     }
   },
