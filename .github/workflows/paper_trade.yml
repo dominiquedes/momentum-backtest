@@ -5,6 +5,7 @@ name: Paper trading
 on:
   schedule:
     - cron: "47 22 * * 1-5"     # 5:47 PM Eastern in winter, 6:47 PM in summer
+    - cron: "47 2 * * 2-6"      # backup run: 9:47 PM Eastern in winter, 10:47 PM in summer
   workflow_dispatch:            # adds a "Run workflow" button
   push:
     branches: [main]
