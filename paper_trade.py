@@ -1,6 +1,6 @@
 """Runs the slow version of the strategy forward with fake money.
 
-GitHub runs this file every weekday evening. Each run downloads recent prices,
+GitHub runs this file each weekday evening and again the next morning. Each run downloads recent prices,
 works through any trading days it hasn't seen yet, and saves the results.
 It uses the same rules as momentum.ipynb. No real money and no broker account.
 """

@@ -63,7 +63,7 @@ tbody td:nth-child(2){color:var(--blue);font-weight:600}
 <section>
 <h2>How the live test works</h2>
 <ol>
-<li>Every weekday evening, a script on GitHub downloads the day’s closing prices.</li>
+<li>After each trading day, a script on GitHub downloads the closing prices. They sometimes arrive the next morning.</li>
 <li>It ranks S&amp;P 500 stocks by how much they rose over the past year, leaving out the latest month.</li>
 <li>It buys stocks that enter the top 10% and sells the ones that leave the top 20%. Trades happen at the next day’s closing price, and each one costs 0.10%.</li>
 <li>It saves the result, and this page shows it.</li>
