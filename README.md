@@ -1,15 +1,15 @@
 # Paper trading results
 
-Last updated with closing prices from **December 29, 2026**. This is fake money.
+Last updated with closing prices from **December 30, 2026**. This is fake money.
 
 The [live page](https://dominiquedes.github.io/momentum-backtest/) shows the same results for $10, $100 and $100,000.
 
-After 2 trading days, the strategy is **0.62 points ahead of** the benchmark.
+After 3 trading days, the strategy is **1.13 points ahead of** the benchmark.
 
 | | Value | Return | Worst drop | Trading costs |
 |---|---|---|---|---|
-| **Momentum strategy** | $100,335 | +0.34% | 0.00% | $106 |
-| All eligible stocks | $99,713 | -0.29% | -0.29% | $100 |
+| **Momentum strategy** | $99,919 | -0.08% | -0.41% | $106 |
+| All eligible stocks | $98,784 | -1.22% | -1.22% | $100 |
 
 ![Growth of the strategy and the benchmark over time](chart.png)
 
@@ -17,8 +17,8 @@ After 2 trading days, the strategy is **0.62 points ahead of** the benchmark.
 
 These happen at the next trading day's closing price.
 
-- Buy: nothing
-- Sell: nothing
+- Buy: LITE
+- Sell: EBAY
 
 ## Stocks it owns now (71)
 
