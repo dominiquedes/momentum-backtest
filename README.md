@@ -1,15 +1,15 @@
 # Paper trading results
 
-Last updated with closing prices from **December 30, 2026**. This is fake money.
+Last updated with closing prices from **December 31, 2026**. This is fake money.
 
 The [live page](https://dominiquedes.github.io/momentum-backtest/) shows the same results for $10, $100 and $100,000.
 
-After 3 trading days, the strategy is **1.13 points ahead of** the benchmark.
+After 4 trading days, the strategy is **1.21 points ahead of** the benchmark.
 
 | | Value | Return | Worst drop | Trading costs |
 |---|---|---|---|---|
-| **Momentum strategy** | $99,919 | -0.08% | -0.41% | $106 |
-| All eligible stocks | $98,784 | -1.22% | -1.22% | $100 |
+| **Momentum strategy** | $99,108 | -0.89% | -1.22% | $106 |
+| All eligible stocks | $97,899 | -2.10% | -2.10% | $100 |
 
 ![Growth of the strategy and the benchmark over time](chart.png)
 
@@ -17,8 +17,8 @@ After 3 trading days, the strategy is **1.13 points ahead of** the benchmark.
 
 These happen at the next trading day's closing price.
 
-- Buy: LITE
-- Sell: EBAY
+- Buy: ANET, MPWR
+- Sell: nothing
 
 ## Stocks it owns now (71)
 
@@ -48,7 +48,6 @@ Each one gets an equal share of the money.
 | DELL | Dell Technologies |
 | DGX | Quest Diagnostics |
 | DVA | DaVita |
-| EBAY | eBay Inc. |
 | EOG | EOG Resources |
 | FDX | FedEx |
 | FTNT | Fortinet |
@@ -65,6 +64,7 @@ Each one gets an equal share of the money.
 | KEYS | Keysight Technologies |
 | KO | Coca-Cola Company (The) |
 | LH | Labcorp |
+| LITE | Lumentum |
 | LYB | LyondellBasell |
 | MAR | Marriott International |
 | MPC | Marathon Petroleum |
